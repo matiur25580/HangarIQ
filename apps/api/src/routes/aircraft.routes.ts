@@ -70,17 +70,19 @@ aircraftRouter.post('/', authorizeRoles(...writeRoles), asyncHandler(async (req,
 }));
 
 aircraftRouter.get('/:aircraftId', asyncHandler(async (req, res) => {
-  if (!validId(req.params.aircraftId)) { res.status(400).json({ success: false, error: { code: 'INVALID_AIRCRAFT_ID', message: 'Aircraft identifier is invalid.' } }); return; }
-  const aircraft = await Aircraft.findOne({ _id: req.params.aircraftId, organizationId: req.tenant!.organizationId }).lean();
+  const aircraftId = String(req.params.aircraftId ?? '');
+  if (!validId(aircraftId)) { res.status(400).json({ success: false, error: { code: 'INVALID_AIRCRAFT_ID', message: 'Aircraft identifier is invalid.' } }); return; }
+  const aircraft = await Aircraft.findOne({ _id: aircraftId, organizationId: req.tenant!.organizationId }).lean();
   if (!aircraft) { res.status(404).json({ success: false, error: { code: 'AIRCRAFT_NOT_FOUND', message: 'Aircraft was not found.' } }); return; }
   res.status(200).json({ success: true, data: { aircraft } });
 }));
 
 aircraftRouter.patch('/:aircraftId', authorizeRoles(...writeRoles), asyncHandler(async (req, res) => {
-  if (!validId(req.params.aircraftId)) { res.status(400).json({ success: false, error: { code: 'INVALID_AIRCRAFT_ID', message: 'Aircraft identifier is invalid.' } }); return; }
+  const aircraftId = String(req.params.aircraftId ?? '');
+  if (!validId(aircraftId)) { res.status(400).json({ success: false, error: { code: 'INVALID_AIRCRAFT_ID', message: 'Aircraft identifier is invalid.' } }); return; }
   const parsed = updateAircraftSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Aircraft update is invalid.', details: parsed.error.flatten().fieldErrors } }); return; }
-  const aircraft = await Aircraft.findOne({ _id: req.params.aircraftId, organizationId: req.tenant!.organizationId });
+  const aircraft = await Aircraft.findOne({ _id: aircraftId, organizationId: req.tenant!.organizationId });
   if (!aircraft) { res.status(404).json({ success: false, error: { code: 'AIRCRAFT_NOT_FOUND', message: 'Aircraft was not found.' } }); return; }
   if (aircraft.status === 'retired') { res.status(409).json({ success: false, error: { code: 'AIRCRAFT_RETIRED', message: 'Retired aircraft records are read-only.' } }); return; }
   const previousHours = aircraft.totalFlightHours?.toString() ?? '0';
@@ -100,10 +102,11 @@ aircraftRouter.patch('/:aircraftId', authorizeRoles(...writeRoles), asyncHandler
 }));
 
 aircraftRouter.patch('/:aircraftId/status', authorizeRoles(...writeRoles), asyncHandler(async (req, res) => {
-  if (!validId(req.params.aircraftId)) { res.status(400).json({ success: false, error: { code: 'INVALID_AIRCRAFT_ID', message: 'Aircraft identifier is invalid.' } }); return; }
+  const aircraftId = String(req.params.aircraftId ?? '');
+  if (!validId(aircraftId)) { res.status(400).json({ success: false, error: { code: 'INVALID_AIRCRAFT_ID', message: 'Aircraft identifier is invalid.' } }); return; }
   const parsed = aircraftStatusSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'A target status and reason are required.' } }); return; }
-  const aircraft = await Aircraft.findOne({ _id: req.params.aircraftId, organizationId: req.tenant!.organizationId });
+  const aircraft = await Aircraft.findOne({ _id: aircraftId, organizationId: req.tenant!.organizationId });
   if (!aircraft) { res.status(404).json({ success: false, error: { code: 'AIRCRAFT_NOT_FOUND', message: 'Aircraft was not found.' } }); return; }
   if (!canTransitionAircraft(aircraft.status, parsed.data.status)) { res.status(409).json({ success: false, error: { code: 'INVALID_AIRCRAFT_TRANSITION', message: 'This aircraft status transition is not permitted.' } }); return; }
   const updated = await Aircraft.findOneAndUpdate(
