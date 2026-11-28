@@ -12,19 +12,22 @@ export const authenticate: RequestHandler = (req, res, next) => {
     return;
   }
 
-  void (async () => {
-    try {
-      const payload = jwt.verify(token, env.JWT_ACCESS_SECRET);
-      if (typeof payload === 'string' || !payload.sub) throw new Error('Invalid token subject');
-      const user = await User.findById(payload.sub).select('_id status');
-      if (!user || user.status !== 'active') {
-        res.status(401).json({ success: false, error: { code: 'ACCOUNT_UNAVAILABLE', message: 'Account is unavailable' } });
-        return;
-      }
-      req.auth = { userId: String(user._id) };
-      next();
-    } catch {
-      res.status(401).json({ success: false, error: { code: 'INVALID_ACCESS_TOKEN', message: 'Access token is invalid or expired' } });
+  let userId: string;
+  try {
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    if (typeof payload === 'string' || !payload.sub) throw new Error('Invalid token subject');
+    userId = payload.sub;
+  } catch {
+    res.status(401).json({ success: false, error: { code: 'INVALID_ACCESS_TOKEN', message: 'Access token is invalid or expired' } });
+    return;
+  }
+
+  void User.findById(userId).select('_id status').then((user) => {
+    if (!user || user.status !== 'active') {
+      res.status(401).json({ success: false, error: { code: 'ACCOUNT_UNAVAILABLE', message: 'Account is unavailable' } });
+      return;
     }
-  })();
+    req.auth = { userId: String(user._id) };
+    next();
+  }).catch(next);
 };
