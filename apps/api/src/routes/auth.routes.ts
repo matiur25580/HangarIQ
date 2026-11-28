@@ -17,10 +17,10 @@ const credentialsSchema = z.object({
 });
 const registerSchema = credentialsSchema.extend({ name: z.string().trim().min(2).max(100) });
 
-const sendSession = async (userId: string, res: import('express').Response) => {
+const sendSession = async (userId: string, res: import('express').Response, status = 200) => {
   const pair = await issueTokenPair(userId);
   res.cookie(REFRESH_COOKIE_NAME, pair.refreshToken, refreshTokenCookieOptions());
-  res.status(200).json({ success: true, data: { accessToken: pair.accessToken, tokenType: 'Bearer' } });
+  res.status(status).json({ success: true, data: { accessToken: pair.accessToken, tokenType: 'Bearer' } });
 };
 
 authRouter.post('/register', asyncHandler(async (req, res) => {
@@ -38,8 +38,7 @@ authRouter.post('/register', asyncHandler(async (req, res) => {
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
   const user = await User.create({ name: parsed.data.name, email: parsed.data.email, passwordHash });
-  res.status(201);
-  await sendSession(String(user._id), res);
+  await sendSession(String(user._id), res, 201);
 }));
 
 authRouter.post('/login', asyncHandler(async (req, res) => {
