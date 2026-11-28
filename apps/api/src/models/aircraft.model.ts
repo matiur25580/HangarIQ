@@ -27,7 +27,7 @@ const aircraftSchema = new Schema({
   notes: { type: String, trim: true, maxlength: 1200, default: '' },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
   updatedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
-}, { timestamps: true, versionKey: true });
+}, { timestamps: true });
 aircraftSchema.index({ organizationId: 1, registrationMark: 1 }, { unique: true });
 aircraftSchema.index({ organizationId: 1, serialNumber: 1 }, { unique: true });
 aircraftSchema.index({ organizationId: 1, status: 1, category: 1 });
