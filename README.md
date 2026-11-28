@@ -8,7 +8,7 @@ HangarIQ is a multi-tenant operations platform concept for airlines and Maintena
 
 ## Project status
 
-Milestone 1 establishes the MERN TypeScript monorepo foundation. Domain workflows will be delivered incrementally in later milestones; features not yet implemented are not represented as complete.
+Milestone 1 establishes the MERN TypeScript monorepo foundation. Milestone 2 adds account authentication, rotating refresh sessions, organization membership, tenant context enforcement and role-based access controls. Aircraft and maintenance domain workflows will be delivered incrementally; features not yet implemented are not represented as complete.
 
 ## Planned capabilities
 
@@ -25,7 +25,7 @@ Milestone 1 establishes the MERN TypeScript monorepo foundation. Domain workflow
 
 - **Frontend:** React, TypeScript, Vite
 - **Backend:** Node.js, Express, TypeScript
-- **Database:** MongoDB with Mongoose (introduced with domain persistence milestones)
+- **Database:** MongoDB with Mongoose
 - **Quality:** ESLint, Prettier, Vitest, Supertest
 - **Infrastructure:** Docker, Docker Compose, GitHub Actions
 
@@ -75,6 +75,25 @@ npm run build
 ```bash
 docker compose up --build
 ```
+
+## Authentication and organization API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Create an account and start a session |
+| POST | `/api/v1/auth/login` | Authenticate with email and password |
+| POST | `/api/v1/auth/refresh` | Rotate the HttpOnly refresh cookie and issue a short-lived access token |
+| POST | `/api/v1/auth/logout` | Revoke the current refresh session |
+| GET | `/api/v1/auth/me` | Return the authenticated account |
+| POST | `/api/v1/organizations` | Create an organization; creator becomes owner |
+| GET | `/api/v1/organizations` | List organizations the current user belongs to |
+| GET | `/api/v1/organizations/current` | Resolve the selected tenant using `X-Organization-Id` |
+| GET | `/api/v1/organizations/current/members` | List tenant members (owner/admin) |
+| POST | `/api/v1/organizations/current/members` | Add an existing account with a limited role (owner/admin) |
+
+Protected tenant endpoints must include a valid bearer access token and `X-Organization-Id`. The server verifies an active membership and active organization before attaching tenant context; request body organization IDs are never used as authorization evidence. Roles are `owner`, `admin`, `maintenance_manager`, `technician`, and `viewer`.
+
+Access tokens are short-lived and held in frontend memory. Refresh tokens are random, hashed before persistence, stored in an HttpOnly/SameSite cookie, rotated on use, and tracked by session family for reuse detection. Set a unique `JWT_ACCESS_SECRET` of at least 32 characters before production deployment. Use HTTPS in production.
 
 ## Engineering principles
 
