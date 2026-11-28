@@ -40,3 +40,17 @@ The current member-onboarding endpoint allows owners/admins to add existing Hang
 - Refresh-cookie endpoints check the browser Origin header when it is present; SameSite cookie policy is an additional CSRF defense.
 - Logout revokes the current refresh token. A short-lived access token already issued remains valid until its expiry.
 - This project is a portfolio implementation and is not certified aviation maintenance software. It must not make or represent legally valid airworthiness decisions or maintenance releases.
+
+
+## Aircraft registry controls (Milestone 3)
+
+- Aircraft records are scoped by verified tenant middleware context.
+- Registration mark and serial number are unique within each organization.
+- Create/update/status changes require owner, admin or maintenance_manager role.
+- Registration mark and serial number are immutable through the update endpoint.
+- Lifecycle transitions are server-validated. Retired aircraft are terminal and their details are read-only.
+- Every status change requires an operator reason and appends actor/time/reason history; an organization-scoped audit event is also written.
+- The client cannot set initial status or supply an organization ID in the aircraft payload.
+- Total flight hours are stored as Decimal128; flight cycles are bounded integers.
+
+These controls track operator-entered fleet records. They do not validate maintenance evidence or establish airworthiness.
