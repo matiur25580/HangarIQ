@@ -87,7 +87,7 @@ function Workspace() {
         </form>
         {(createError || error) && <p className="form-error" role="alert">{createError || error}<button className="text-button" onClick={() => { setCreateError(''); clearError(); }}>Dismiss</button></p>}
       </section>
-      {activeOrganization && accessToken && <AircraftRegistry organizationId={activeOrganization.id} accessToken={accessToken} role={activeOrganization.role} />}
+      {activeOrganization && accessToken && <AircraftRegistry organizationId={activeOrganization.organization._id} accessToken={accessToken} role={activeOrganization.role} />}
       <section className="capabilities">
         <div className="section-heading"><div><p className="eyebrow">ACCESS FOUNDATION</p><h2>Built for controlled collaboration</h2></div><p className="section-note">Organization-scoped roles are checked by the API on every tenant request.</p></div>
         <div className="capability-grid">
