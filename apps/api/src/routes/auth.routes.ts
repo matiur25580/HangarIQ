@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { User } from '../models/user.model.js';
 import { RefreshSession } from '../models/refresh-session.model.js';
@@ -8,7 +7,6 @@ import { authenticate } from '../middleware/authenticate.js';
 import { requireTrustedOrigin } from '../middleware/require-origin.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { hashToken } from '../utils/crypto.js';
-import { env } from '../config/env.js';
 import { issueTokenPair, REFRESH_COOKIE_NAME, refreshTokenCookieOptions } from '../services/token.service.js';
 
 export const authRouter = Router();
@@ -40,6 +38,7 @@ authRouter.post('/register', asyncHandler(async (req, res) => {
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
   const user = await User.create({ name: parsed.data.name, email: parsed.data.email, passwordHash });
+  res.status(201);
   await sendSession(String(user._id), res);
 }));
 
