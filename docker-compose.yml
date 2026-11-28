@@ -16,7 +16,8 @@ services:
       - ./apps/api/src:/app/apps/api/src
     command: npm run dev -w @hangariq/api
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
   web:
     build:
       context: .
