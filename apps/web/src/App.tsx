@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
+import AircraftRegistry from './modules/AircraftRegistry';
 
 function Brand() {
   return <a className="brand" href="/" aria-label="HangarIQ home"><span className="brand-mark">H</span><span>Hangar<span className="brand-light">IQ</span></span></a>;
@@ -52,7 +53,7 @@ function AuthScreen() {
 }
 
 function Workspace() {
-  const { user, organizations, activeOrganizationId, setActiveOrganizationId, createOrganization, logout, error, clearError } = useAuth();
+  const { user, organizations, activeOrganizationId, accessToken, setActiveOrganizationId, createOrganization, logout, error, clearError } = useAuth();
   const [organizationName, setOrganizationName] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
@@ -86,6 +87,7 @@ function Workspace() {
         </form>
         {(createError || error) && <p className="form-error" role="alert">{createError || error}<button className="text-button" onClick={() => { setCreateError(''); clearError(); }}>Dismiss</button></p>}
       </section>
+      {activeOrganization && accessToken && <AircraftRegistry organizationId={activeOrganizationId} accessToken={accessToken} role={activeOrganization.role} />}
       <section className="capabilities">
         <div className="section-heading"><div><p className="eyebrow">ACCESS FOUNDATION</p><h2>Built for controlled collaboration</h2></div><p className="section-note">Organization-scoped roles are checked by the API on every tenant request.</p></div>
         <div className="capability-grid">
