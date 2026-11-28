@@ -89,6 +89,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [loadProfile]);
 
+  useEffect(() => {
+    if (!accessToken) return;
+    const interval = window.setInterval(() => {
+      void refreshSession().then(async (result) => {
+        setAccessToken(result.accessToken);
+        await loadProfile(result.accessToken);
+      }).catch(() => {
+        setAccessToken(null);
+        setUser(null);
+        setOrganizations([]);
+        setActiveOrganizationId('');
+      });
+    }, 12 * 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, [accessToken, loadProfile]);
+
   const login = useCallback(async (email: string, password: string) => {
     try { await establishSession('/auth/login', { email, password }); }
     catch (cause) { const message = cause instanceof Error ? cause.message : 'Sign in failed'; setError(message); throw cause; }
