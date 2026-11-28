@@ -11,6 +11,7 @@ services:
       NODE_ENV: development
       PORT: 4000
       CORS_ORIGIN: http://localhost:5173
+      MONGODB_URI: mongodb://mongo:27017/hangariq
     volumes:
       - ./apps/api/src:/app/apps/api/src
     command: npm run dev -w @hangariq/api
