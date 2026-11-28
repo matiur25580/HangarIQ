@@ -86,20 +86,9 @@ authRouter.post('/refresh', requireTrustedOrigin, asyncHandler(async (req, res) 
     return;
   }
 
-  const consumed = await RefreshSession.updateOne(
-    { _id: session._id, revokedAt: null, expiresAt: { $gt: new Date() } },
-    { $set: { revokedAt: new Date() } },
-  );
-  if (consumed.modifiedCount !== 1) {
-    await RefreshSession.updateMany({ familyId: session.familyId, revokedAt: null }, { $set: { revokedAt: new Date() } });
-    res.clearCookie(REFRESH_COOKIE_NAME, refreshTokenCookieOptions());
-    res.status(401).json({ success: false, error: { code: 'REFRESH_TOKEN_REUSE_DETECTED', message: 'Session family was revoked; sign in again' } });
-    return;
-  }
-
   const user = await User.findById(session.userId);
   if (!user || user.status !== 'active') {
-    await RefreshSession.updateMany({ familyId: session.familyId, revokedAt: null }, { $set: { revokedAt: new Date() } });
+    await revokeTokenFamily(session.familyId);
     res.clearCookie(REFRESH_COOKIE_NAME, refreshTokenCookieOptions());
     res.status(401).json({ success: false, error: { code: 'ACCOUNT_UNAVAILABLE', message: 'Account is unavailable' } });
     return;
