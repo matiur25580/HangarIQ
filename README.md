@@ -8,11 +8,11 @@ HangarIQ is a multi-tenant operations platform concept for airlines and Maintena
 
 ## Project status
 
-Milestone 1 establishes the MERN TypeScript monorepo foundation. Milestone 2 adds account authentication, rotating refresh sessions, organization membership, tenant context enforcement and role-based access controls. Aircraft and maintenance domain workflows will be delivered incrementally; features not yet implemented are not represented as complete.
+Milestone 1 establishes the MERN TypeScript monorepo foundation. Milestone 2 adds account authentication, rotating refresh sessions, organization membership, tenant context enforcement and role-based access controls. Milestone 3 adds a tenant-scoped aircraft registry, utilization fields, status lifecycle and audit history. Maintenance work orders, defect workflows and airworthiness evidence remain future milestones.
 
 ## Planned capabilities
 
-- Aircraft and fleet registry with lifecycle history
+- Aircraft and fleet registry with lifecycle history (M3 in progress on feature branch)
 - Scheduled and corrective maintenance planning and work orders
 - Defect reporting, inspections and evidence tracking
 - Serialized component and parts traceability
@@ -90,6 +90,11 @@ docker compose up --build
 | GET | `/api/v1/organizations/current` | Resolve the selected tenant using `X-Organization-Id` |
 | GET | `/api/v1/organizations/current/members` | List tenant members (owner/admin) |
 | POST | `/api/v1/organizations/current/members` | Add an existing account with a limited role (owner/admin) |
+| GET | `/api/v1/aircraft` | Search/filter/paginate tenant-scoped aircraft |
+| POST | `/api/v1/aircraft` | Register an aircraft (owner/admin/maintenance manager) |
+| GET | `/api/v1/aircraft/summary` | Read organization fleet status counts |
+| PATCH | `/api/v1/aircraft/:id` | Update editable aircraft metadata |
+| PATCH | `/api/v1/aircraft/:id/status` | Apply a validated lifecycle transition with a reason |
 
 Protected tenant endpoints must include a valid bearer access token and `X-Organization-Id`. The server verifies an active membership and active organization before attaching tenant context; request body organization IDs are never used as authorization evidence. Roles are `owner`, `admin`, `maintenance_manager`, `technician`, and `viewer`.
 
@@ -108,7 +113,7 @@ Access tokens are short-lived and held in frontend memory. Refresh tokens are ra
 
 1. Enterprise foundation and developer experience
 2. Authentication, organizations, multi-tenancy and RBAC
-3. Aircraft and fleet registry
+3. Aircraft and fleet registry (implemented on feat/milestone-3-aircraft-registry)
 4. Maintenance planning, defects and work orders
 5. Inventory, component traceability and genealogy
 6. Inspections and technician workforce
