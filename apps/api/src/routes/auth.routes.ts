@@ -108,7 +108,7 @@ authRouter.post('/refresh', requireTrustedOrigin, asyncHandler(async (req, res) 
   const pair = await issueTokenPair(String(user._id), session.familyId);
   await RefreshSession.updateOne({ _id: session._id }, { $set: { replacedByTokenHash: hashToken(pair.refreshToken) } });
   res.cookie(REFRESH_COOKIE_NAME, pair.refreshToken, refreshTokenCookieOptions());
-  res.status(200).json({ success: true, data: { accessToken: pair.accessToken, tokenType: 'Bearer' } });
+  res.status(status).json({ success: true, data: { accessToken: pair.accessToken, tokenType: 'Bearer' } });
 }));
 
 authRouter.post('/logout', requireTrustedOrigin, asyncHandler(async (req, res) => {
