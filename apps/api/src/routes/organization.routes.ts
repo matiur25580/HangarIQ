@@ -72,3 +72,30 @@ organizationRouter.get('/current/members', requireTenant, authorizeRoles('owner'
     .lean();
   res.status(200).json({ success: true, data: { members: memberships } });
 }));
+
+const addMemberSchema = z.object({
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  role: z.enum(['maintenance_manager', 'technician', 'viewer']),
+});
+
+organizationRouter.post('/current/members', requireTenant, authorizeRoles('owner', 'admin'), asyncHandler(async (req, res) => {
+  const parsed = addMemberSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Member details are invalid', details: parsed.error.flatten().fieldErrors } });
+    return;
+  }
+
+  const member = await User.findOne({ email: parsed.data.email, status: 'active' }).select('_id name email');
+  if (!member) {
+    res.status(404).json({ success: false, error: { code: 'USER_NOT_FOUND', message: 'An active HangarIQ account with this email was not found' } });
+    return;
+  }
+
+  const membership = await Membership.findOneAndUpdate(
+    { organizationId: req.tenant!.organizationId, userId: member._id },
+    { $set: { role: parsed.data.role, status: 'active' }, $setOnInsert: { organizationId: req.tenant!.organizationId, userId: member._id } },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+  );
+
+  res.status(200).json({ success: true, data: { member, membership } });
+}));
