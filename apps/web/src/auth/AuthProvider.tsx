@@ -112,11 +112,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const createOrganization = useCallback(async (name: string) => {
     if (!accessToken) throw new Error('Sign in to create an organization');
     setError('');
-    await apiRequest('/organizations', { method: 'POST', body: JSON.stringify({ name }) }, accessToken);
+    const created = await apiRequest<{ organization: { _id: string } }>('/organizations', { method: 'POST', body: JSON.stringify({ name }) }, accessToken);
     const result = await apiRequest<{ organizations: OrganizationSummary[] }>('/organizations', {}, accessToken);
     setOrganizations(result.organizations);
-    const created = result.organizations.find((item) => item.organization.name === name.trim());
-    if (created) setActiveOrganizationId(created.organization._id);
+    setActiveOrganizationId(created.organization._id);
   }, [accessToken]);
 
   const value = useMemo<AuthContextValue>(() => ({
