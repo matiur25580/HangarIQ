@@ -1,0 +1,22 @@
+{
+  "name": "hangariq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Enterprise aviation maintenance and fleet reliability platform",
+  "workspaces": ["apps/api", "apps/web"],
+  "engines": { "node": ">=20.0.0", "npm": ">=10.0.0" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w @hangariq/api\" \"npm run dev -w @hangariq/web\"",
+    "build": "npm run build -w @hangariq/api && npm run build -w @hangariq/web",
+    "lint": "npm run lint -w @hangariq/api && npm run lint -w @hangariq/web",
+    "typecheck": "npm run typecheck -w @hangariq/api && npm run typecheck -w @hangariq/web",
+    "test": "npm run test -w @hangariq/api && npm run test -w @hangariq/web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}
