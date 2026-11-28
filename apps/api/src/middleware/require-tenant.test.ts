@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
 import { Membership } from '../models/membership.model.js';
+import { Organization } from '../models/organization.model.js';
 import { requireTenant } from './require-tenant.js';
 
 const makeResponse = () => {
@@ -35,6 +36,7 @@ describe('requireTenant', () => {
 
   it('rejects a user who is not a member of the selected tenant', async () => {
     vi.spyOn(Membership, 'findOne').mockReturnValue({ lean: vi.fn().mockResolvedValue(null) } as never);
+    vi.spyOn(Organization, 'exists').mockResolvedValue(true as never);
     const req = {
       auth: { userId: '507f1f77bcf86cd799439012' },
       header: vi.fn().mockReturnValue('507f1f77bcf86cd799439011'),
@@ -49,6 +51,7 @@ describe('requireTenant', () => {
   });
 
   it('attaches the role only after membership verification', async () => {
+    vi.spyOn(Organization, 'exists').mockResolvedValue(true as never);
     vi.spyOn(Membership, 'findOne').mockReturnValue({
       lean: vi.fn().mockResolvedValue({
         organizationId: '507f1f77bcf86cd799439011',
