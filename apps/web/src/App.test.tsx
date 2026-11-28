@@ -25,8 +25,7 @@ describe('HangarIQ authentication shell', () => {
 
     await act(async () => {
       root.render(<App />);
-      await Promise.resolve();
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
     expect(container.textContent).toContain('Maintenance clarity.');
