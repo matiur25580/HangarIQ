@@ -1,6 +1,6 @@
 import { app } from './app.js';
 import { env } from './config/env.js';
-import { connectDatabase } from './config/database.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
 
 const start = async () => {
   await connectDatabase();
@@ -15,6 +15,7 @@ const start = async () => {
         console.error('Error while closing HTTP server:', error);
         process.exit(1);
       }
+      await disconnectDatabase();
       process.exit(0);
     });
   };
