@@ -22,6 +22,15 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+let refreshInFlight: Promise<{ accessToken: string }> | null = null;
+
+function refreshSession() {
+  if (!refreshInFlight) {
+    refreshInFlight = apiRequest<{ accessToken: string }>('/auth/refresh', { method: 'POST' })
+      .finally(() => { refreshInFlight = null; });
+  }
+  return refreshInFlight;
+}
 
 async function apiRequest<T>(path: string, options: RequestInit = {}, accessToken?: string | null): Promise<T> {
   const headers = new Headers(options.headers);
@@ -63,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     const restore = async () => {
       try {
-        const result = await apiRequest<{ accessToken: string }>('/auth/refresh', { method: 'POST' });
+        const result = await refreshSession();
         if (!active) return;
         setAccessToken(result.accessToken);
         await loadProfile(result.accessToken);
