@@ -4,7 +4,7 @@ type AircraftStatus='active'|'grounded'|'in_maintenance'|'retired';
 type Aircraft={_id:string;registrationMark:string;serialNumber:string;manufacturer:string;model:string;category:string;manufactureYear:number;baseAirportCode?:string|null;operatorName?:string;totalFlightHours:string|{$numberDecimal:string};totalFlightCycles:number;status:AircraftStatus};
 type Summary={total:number;byStatus:Record<AircraftStatus,number>};
 type Props={organizationId:string;accessToken:string;role:string};
-const API=(import.meta.env.VITE_API_BASE_URL as string|undefined)??'http://localhost:4000/api/v1';
+const API=(import.meta.env.VITE_API_URL as string|undefined)??'http://localhost:4000/api/v1';
 const labels:Record<AircraftStatus,string>={active:'Active',grounded:'Grounded',in_maintenance:'In maintenance',retired:'Retired'};
 const transitions:Record<AircraftStatus,AircraftStatus[]>={active:['grounded','in_maintenance','retired'],grounded:['active','in_maintenance','retired'],in_maintenance:['active','grounded','retired'],retired:[]};
 const hours=(value:Aircraft['totalFlightHours'])=>typeof value==='object'&&'$numberDecimal'in value?value.$numberDecimal:String(value);
@@ -28,7 +28,7 @@ export default function AircraftRegistry({organizationId,accessToken,role}:Props
  },[accessToken,organizationId,search,status]);
  useEffect(()=>{void load();},[load]);
  const create=async(event:FormEvent)=>{event.preventDefault();setBusy(true);setError('');setNotice('');
-  try{await api('/aircraft',accessToken,organizationId,{method:'POST',body:JSON.stringify({...form,manufactureYear:Number(form.manufactureYear),totalFlightCycles:Number(form.totalFlightCycles)})});setForm(v=>({...v,registrationMark:'',serialNumber:'',manufacturer:'',model:'',baseAirportCode:'',operatorName:'',totalFlightHours:'0',totalFlightCycles:'0'}));setNotice('Aircraft registered. It starts in active status.');await load();}
+  try{await api('/aircraft',accessToken,organizationId,{method:'POST',body:JSON.stringify({...form,baseAirportCode:form.baseAirportCode.trim()||null,manufactureYear:Number(form.manufactureYear),totalFlightCycles:Number(form.totalFlightCycles)})});setForm(v=>({...v,registrationMark:'',serialNumber:'',manufacturer:'',model:'',baseAirportCode:'',operatorName:'',totalFlightHours:'0',totalFlightCycles:'0'}));setNotice('Aircraft registered. It starts in active status.');await load();}
   catch(e){setError(e instanceof Error?e.message:'Unable to register aircraft.');}finally{setBusy(false);}
  };
  const changeStatus=async(item:Aircraft,next:AircraftStatus)=>{const reason=window.prompt('Enter the reason for changing '+item.registrationMark+' to '+labels[next]+':');if(!reason||reason.trim().length<5)return;setBusy(true);setError('');setNotice('');
