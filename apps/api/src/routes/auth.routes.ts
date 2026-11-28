@@ -7,7 +7,7 @@ import { authenticate } from '../middleware/authenticate.js';
 import { requireTrustedOrigin } from '../middleware/require-origin.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { hashToken } from '../utils/crypto.js';
-import { issueTokenPair, REFRESH_COOKIE_NAME, refreshTokenCookieOptions } from '../services/token.service.js';
+import { issueTokenPair, rotateTokenPair, revokeTokenFamily, REFRESH_COOKIE_NAME, refreshTokenCookieOptions } from '../services/token.service.js';
 
 export const authRouter = Router();
 
@@ -74,7 +74,7 @@ authRouter.post('/refresh', requireTrustedOrigin, asyncHandler(async (req, res) 
   }
 
   if (session.revokedAt) {
-    await RefreshSession.updateMany({ familyId: session.familyId, revokedAt: null }, { $set: { revokedAt: new Date() } });
+    await revokeTokenFamily(session.familyId);
     res.clearCookie(REFRESH_COOKIE_NAME, refreshTokenCookieOptions());
     res.status(401).json({ success: false, error: { code: 'REFRESH_TOKEN_REUSE_DETECTED', message: 'Session family was revoked; sign in again' } });
     return;
@@ -105,8 +105,13 @@ authRouter.post('/refresh', requireTrustedOrigin, asyncHandler(async (req, res) 
     return;
   }
 
-  const pair = await issueTokenPair(String(user._id), session.familyId);
-  await RefreshSession.updateOne({ _id: session._id }, { $set: { replacedByTokenHash: hashToken(pair.refreshToken) } });
+  const pair = await rotateTokenPair(String(user._id), session.familyId, tokenHash);
+  if (!pair) {
+    await revokeTokenFamily(session.familyId);
+    res.clearCookie(REFRESH_COOKIE_NAME, refreshTokenCookieOptions());
+    res.status(401).json({ success: false, error: { code: 'REFRESH_TOKEN_REUSE_DETECTED', message: 'Session family was revoked; sign in again' } });
+    return;
+  }
   res.cookie(REFRESH_COOKIE_NAME, pair.refreshToken, refreshTokenCookieOptions());
   res.status(200).json({ success: true, data: { accessToken: pair.accessToken, tokenType: 'Bearer' } });
 }));
@@ -114,7 +119,8 @@ authRouter.post('/refresh', requireTrustedOrigin, asyncHandler(async (req, res) 
 authRouter.post('/logout', requireTrustedOrigin, asyncHandler(async (req, res) => {
   const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
   if (rawToken) {
-    await RefreshSession.updateOne({ tokenHash: hashToken(rawToken), revokedAt: null }, { $set: { revokedAt: new Date() } });
+    const session = await RefreshSession.findOne({ tokenHash: hashToken(rawToken) }).select('familyId');
+    if (session) await revokeTokenFamily(session.familyId);
   }
   res.clearCookie(REFRESH_COOKIE_NAME, refreshTokenCookieOptions());
   res.status(200).json({ success: true, data: { message: 'Signed out' } });
