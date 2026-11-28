@@ -7,7 +7,7 @@ import { authorizeRoles } from '../middleware/authorize-roles.js';
 import { Aircraft, AIRCRAFT_STATUSES } from '../models/aircraft.model.js';
 import { AircraftAuditEvent } from '../models/aircraft-audit-event.model.js';
 import { createAircraftSchema, updateAircraftSchema, aircraftStatusSchema, aircraftListSchema } from './aircraft.schemas.js';
-import { canTransitionAircraft } from '../services/aircraft.policy.js';
+import { canTransitionAircraft, isNonDecreasingUtilization } from '../services/aircraft.policy.js';
 import { asyncHandler } from '../utils/async-handler.js';
 
 export const aircraftRouter = Router();
@@ -83,6 +83,12 @@ aircraftRouter.patch('/:aircraftId', authorizeRoles(...writeRoles), asyncHandler
   const aircraft = await Aircraft.findOne({ _id: req.params.aircraftId, organizationId: req.tenant!.organizationId });
   if (!aircraft) { res.status(404).json({ success: false, error: { code: 'AIRCRAFT_NOT_FOUND', message: 'Aircraft was not found.' } }); return; }
   if (aircraft.status === 'retired') { res.status(409).json({ success: false, error: { code: 'AIRCRAFT_RETIRED', message: 'Retired aircraft records are read-only.' } }); return; }
+  const previousHours = aircraft.totalFlightHours?.toString() ?? '0';
+  const nextHours = parsed.data.totalFlightHours ?? previousHours;
+  const nextCycles = parsed.data.totalFlightCycles ?? aircraft.totalFlightCycles;
+  if (!isNonDecreasingUtilization(previousHours, nextHours, aircraft.totalFlightCycles, nextCycles)) {
+    res.status(409).json({ success: false, error: { code: 'UTILIZATION_CANNOT_DECREASE', message: 'Flight hours and cycles cannot decrease without a dedicated correction workflow.' } }); return;
+  }
   const update: Record<string, unknown> = { ...parsed.data, updatedBy: req.auth!.userId };
   if (parsed.data.totalFlightHours !== undefined) update.totalFlightHours = mongoose.Types.Decimal128.fromString(parsed.data.totalFlightHours);
   if (parsed.data.lastInspectionAt !== undefined) update.lastInspectionAt = parsed.data.lastInspectionAt ? new Date(parsed.data.lastInspectionAt) : null;
