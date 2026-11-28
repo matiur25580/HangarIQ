@@ -4,7 +4,7 @@ type AircraftStatus='active'|'grounded'|'in_maintenance'|'retired';
 type Aircraft={_id:string;registrationMark:string;serialNumber:string;manufacturer:string;model:string;category:string;manufactureYear:number;baseAirportCode?:string|null;operatorName?:string;totalFlightHours:string|{$numberDecimal:string};totalFlightCycles:number;status:AircraftStatus};
 type Summary={total:number;byStatus:Record<AircraftStatus,number>};
 type Props={organizationId:string;accessToken:string;role:string};
-const API=(import.meta.env.VITE_API_URL as string|undefined)??'http://localhost:4000/api/v1';
+const API=(import.meta.env.VITE_API_BASE_URL as string|undefined)??'http://localhost:4000/api/v1';
 const labels:Record<AircraftStatus,string>={active:'Active',grounded:'Grounded',in_maintenance:'In maintenance',retired:'Retired'};
 const transitions:Record<AircraftStatus,AircraftStatus[]>={active:['grounded','in_maintenance','retired'],grounded:['active','in_maintenance','retired'],in_maintenance:['active','grounded','retired'],retired:[]};
 const hours=(value:Aircraft['totalFlightHours'])=>typeof value==='object'&&'$numberDecimal'in value?value.$numberDecimal:String(value);
