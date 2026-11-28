@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import type { RequestHandler } from 'express';
 import { Membership, type OrganizationRole } from '../models/membership.model.js';
+import { Organization } from '../models/organization.model.js';
 
 export const requireTenant: RequestHandler = async (req, res, next) => {
   try {
@@ -15,11 +16,12 @@ export const requireTenant: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    const membership = await Membership.findOne({
-      organizationId, userId: req.auth.userId, status: 'active',
-    }).lean();
+    const [membership, organization] = await Promise.all([
+      Membership.findOne({ organizationId, userId: req.auth.userId, status: 'active' }).lean(),
+      Organization.exists({ _id: organizationId, status: 'active' }),
+    ]);
 
-    if (!membership) {
+    if (!membership || !organization) {
       res.status(403).json({ success: false, error: { code: 'ORGANIZATION_ACCESS_DENIED', message: 'You are not an active member of this organization' } });
       return;
     }
