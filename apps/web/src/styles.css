@@ -53,3 +53,49 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding: 25px
   .capability-card:last-child { border-bottom: 0; }
   h3 { margin-top: 22px; }
 }
+
+.auth-shell { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+.auth-layout { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 72px; min-height: 620px; padding: 70px 0; }
+.auth-copy h1, .workspace-hero h1 { margin: 24px 0 22px; font-size: clamp(46px, 6vw, 72px); line-height: 1.02; letter-spacing: -4px; font-weight: 650; }
+.auth-copy h1 span, .workspace-hero h1 span { color: #91a6b5; }
+.trust-note { display: flex; align-items: center; gap: 10px; margin-top: 32px; color: #aebbc5; font-size: 12px; }
+.auth-card, .organization-panel { border: 1px solid var(--line); border-radius: 16px; padding: 34px; background: rgba(255,255,255,.025); }
+.auth-card h2, .organization-panel h2 { margin: 12px 0 8px; font-size: 27px; letter-spacing: -1px; }
+.form-subtitle { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.auth-card label, .create-org-form label { display: grid; gap: 8px; margin: 18px 0; color: #d6e0e6; font-size: 12px; font-weight: 600; }
+.auth-card input, .create-org-form input, .organization-select select { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 8px; outline: none; background: #15222e; color: #eaf0f4; font: inherit; }
+.auth-card input:focus, .create-org-form input:focus, .organization-select select:focus { border-color: var(--accent); }
+.input-hint { margin: -8px 0 16px; color: var(--muted); font-size: 11px; }
+.primary-button, .secondary-button { border: 0; border-radius: 8px; padding: 12px 18px; background: var(--accent); color: #10201f; font-weight: 750; cursor: pointer; }
+.primary-button { width: 100%; margin-top: 10px; }
+.primary-button:disabled { opacity: .55; cursor: wait; }
+.secondary-button { padding: 9px 14px; font-size: 12px; }
+.switch-mode { margin: 20px 0 0; color: var(--muted); text-align: center; font-size: 12px; }
+.text-button { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.form-error { color: #ff9b9b; font-size: 12px; line-height: 1.5; }
+.form-error .text-button { margin-left: 10px; }
+.loading-screen { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 20px; color: var(--muted); }
+.user-menu { display: flex; align-items: center; gap: 16px; color: #c6d1d8; font-size: 12px; }
+.workspace-hero { padding: 76px 0 58px; }
+.organization-panel { display: grid; gap: 22px; margin-bottom: 68px; }
+.organization-select { display: grid; gap: 8px; max-width: 440px; color: var(--muted); font-size: 12px; }
+.active-org { display: flex; align-items: center; gap: 13px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
+.active-org div { display: grid; gap: 5px; }
+.active-org strong { font-size: 14px; }
+.active-org small { color: var(--muted); font-size: 11px; }
+.empty-state { padding: 18px; border: 1px dashed var(--line); border-radius: 10px; color: #d6e0e6; }
+.empty-state p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+.create-org-form { display: grid; grid-template-columns: 1fr 220px; align-items: end; gap: 18px; max-width: 700px; }
+.create-org-form label { margin: 0; }
+.create-org-form .primary-button { margin: 0; }
+@media (max-width: 800px) {
+  .auth-shell, .workspace-shell { padding: 0 22px; }
+  .auth-layout { grid-template-columns: 1fr; gap: 36px; padding: 55px 0; }
+  .auth-copy h1, .workspace-hero h1 { letter-spacing: -2.5px; }
+  .create-org-form { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .auth-card, .organization-panel { padding: 24px; }
+  .user-menu { gap: 8px; }
+  .user-menu span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
