@@ -22,6 +22,17 @@ describe('requireTenant', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it('rejects a missing tenant selector before querying membership', async () => {
+    const lookup = vi.spyOn(Membership, 'findOne');
+    const req = { auth: { userId: '507f1f77bcf86cd799439012' }, header: vi.fn().mockReturnValue(undefined) } as unknown as Request;
+    const res = makeResponse();
+    const next = vi.fn() as NextFunction;
+    await requireTenant(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(lookup).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it('rejects a user who is not a member of the selected tenant', async () => {
     vi.spyOn(Membership, 'findOne').mockReturnValue({ lean: vi.fn().mockResolvedValue(null) } as never);
     const req = {
