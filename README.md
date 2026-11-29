@@ -299,7 +299,7 @@ GitHub Actions CI runs typecheck, lint, API/web tests, and production builds on 
 7. Use synthetic data only; do not upload confidential airline, passenger, or aircraft records.
 8. Do not treat a registry status as airworthiness or a maintenance release.
 
-See [Security & Tenancy](docs/security-and-tenancy.md) and [Aircraft Registry](docs/AIRCRAFT_REGISTRY.md) (M3 design notes on its feature branch).
+See [Security & Tenancy](docs/security-and-tenancy.md) for the implemented authentication and tenant-isolation controls.
 
 ## Contributing
 
