@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireTenant } from '../middleware/require-tenant.js';
 import { authorizeRoles } from '../middleware/authorize-roles.js';
