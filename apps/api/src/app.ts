@@ -10,6 +10,7 @@ import { notFoundHandler } from './middleware/not-found.js';
 import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { organizationRouter } from './routes/organization.routes.js';
+import { aircraftRouter } from './routes/aircraft.routes.js';
 
 export const app = express();
 
@@ -28,5 +29,6 @@ app.get('/api/v1', (_req, res) => {
 app.use('/api/v1/health', healthRouter);
 app.use('/api/v1/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }), authRouter);
 app.use('/api/v1/organizations', organizationRouter);
+app.use('/api/v1/aircraft', aircraftRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
