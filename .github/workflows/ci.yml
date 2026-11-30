@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.12
       - name: Upgrade npm to a resolver release with the Arborist peer-set fix
         run: npm install --global npm@11.21.2
       - name: Verify toolchain
