@@ -17,7 +17,11 @@ const fields = z.object({
   notes: z.string().trim().max(1200).optional()
 }).strict();
 export const createAircraftSchema = fields;
-export const updateAircraftSchema = fields.omit({ registrationMark: true, serialNumber: true }).partial().refine(value => Object.keys(value).length > 0, { message: 'At least one editable aircraft field is required.' });
+const updateFields = fields.extend({
+  totalFlightHours: flightHoursSchema.optional(),
+  totalFlightCycles: z.number().int().min(0).max(10_000_000).optional()
+});
+export const updateAircraftSchema = updateFields.omit({ registrationMark: true, serialNumber: true }).partial().refine(value => Object.keys(value).length > 0, { message: 'At least one editable aircraft field is required.' });
 export const aircraftStatusSchema = z.object({
   status: z.enum(AIRCRAFT_STATUSES),
   reason: z.string().trim().min(5).max(500)
